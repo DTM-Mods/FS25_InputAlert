@@ -40,7 +40,7 @@ Tastenbelegung: keine (Tastatur und Controller). Mehrspieler wird unterstützt.
 
 Quellcode: https://github.com/DTM-Mods/FS25_InputAlert
 
-Änderungen 1.1.3.0:
+Changelog 1.1.3.0:
 - EINGEHENDE MATERIALIEN: Materialien mit 10 % oder weniger werden rot hervorgehoben, nur für aktive Produkte
 - Statusfelder im Rezept werden jetzt bei jeder Produktion zuverlässig angezeigt
 - Code bereinigt für den GIANTS Mod-Checker]]></de>
