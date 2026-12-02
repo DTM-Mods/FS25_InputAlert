@@ -152,6 +152,10 @@ def heading_texts():
     lua = new_game()
     bread(lua, "{}", "bread.name = 'Bread: Rye'; f.heading.text = 'RECIPE: BREAD: RYE'")
     check(lua.eval("boxes()") == 2, "RECIPE-020 a longer text ending with the name is the heading")
+    # a heading with another "RECIPE: BREAD" inside it, low on screen: depth first the outer one comes first
+    lua = new_game()
+    bread(lua, "{}", "element(f.heading, 'RECIPE: BREAD', 0.42, 0.20, 0.30, 0.02)")
+    check(boxes_at(lua) == [0.43, 0.46], f"RECIPE-020 an element is walked before what is inside it: {boxes_at(lua)}")
 
 
 @test
@@ -219,6 +223,18 @@ def hidden_or_non_text_rows_get_no_box():
     lua = new_game()
     bread(lua, "{}", "flourRow.label.textSize = nil")
     check(boxes_at(lua) == [0.43], "RECIPE-030 a text without a text size is no row")
+    lua = new_game()
+    # a production named Flour; its heading "1X: FLOUR" has no height, so it lies "under" itself and would match FLOUR
+    bread(lua, "{}", "bread.name = 'Flour'; f.heading.text = '1X: FLOUR'; f.heading.absSize[2] = 0")
+    check(boxes_at(lua) == [0.43, 0.46], f"RECIPE-030 the heading itself gets no box: {boxes_at(lua)}")
+
+
+@test
+def every_x_before_the_title_is_ignored():
+    for text, want in (("XX FLOUR", [0.43, 0.46]), ("X10X FLOUR", [0.43, 0.46]), ("10Y FLOUR", [0.43])):
+        lua = new_game()
+        bread(lua, "{}", f"flourRow.label.text = '{text}'")
+        check(boxes_at(lua) == want, f"RECIPE-031 the row {text!r}: boxes at {boxes_at(lua)}, want {want}")
 
 
 @test
@@ -248,6 +264,24 @@ def boxes_must_fit_in_every_clipping_area():
     # an element above that doesn't clip doesn't limit the box
     bread(lua, "{}", "local list = element(f.right, nil, 0.40, 0.452, 0.55, 0.01); flourRow.parent = list")
     check(boxes_at(lua) == [0.43, 0.46], "RECIPE-033 only clipping elements limit the box")
+    lua = new_game()
+    # the text clips itself, 0.01 high (its box, 0.01725 high, is larger): its own clipping doesn't count
+    bread(lua, "{}", "flourRow.label.clipping = true; flourRow.label.absSize[2] = 0.01")
+    check(boxes_at(lua) == [0.43, 0.455], f"RECIPE-033 the text's own clipping doesn't limit its box: {boxes_at(lua)}")
+
+
+@test
+def boxes_must_fit_on_the_screen():
+    # no clipping element at all; a box is 0.01725 high, centered on the row (0.02 high)
+    for y, want in ((0.0, [0.01, 0.43]), (-0.002, [0.43])):
+        lua = new_game()
+        bread(lua, "{}", f"flourRow.label.absPosition[2] = {y}; flourRow.icon.absPosition[2] = {y}")
+        check(boxes_at(lua) == want, f"RECIPE-033 a row at y {y} near the screen's bottom: boxes at {boxes_at(lua)}, want {want}")
+    # the heading above the screen, so rows may lie near its top
+    for y, want in ((0.98, [0.43, 0.99]), (0.982, [0.43])):
+        lua = new_game()
+        bread(lua, "{}", f"f.heading.absPosition[2] = 1.2; flourRow.label.absPosition[2] = {y}; flourRow.icon.absPosition[2] = {y}")
+        check(boxes_at(lua) == want, f"RECIPE-033 a row at y {y} near the screen's top: boxes at {boxes_at(lua)}, want {want}")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -363,6 +397,17 @@ def no_rows_log_shows_at_most_20_texts_of_8_bytes():
           f"RECIPE-050 then the texts in the order they are found: {texts[1:3]}")
     check(texts[3] == "[InputAlert]   text below heading: 'ABCDEFGHIJ1' x=0.420 bytes=65,66,67,68,69,70,71,72",
           f"RECIPE-050 empty, hidden and higher texts are left out: {texts[3]}")
+
+
+@test
+def no_rows_log_lists_texts_without_a_size_too():
+    lua = new_game()
+    bread(lua, "{}", "flourRow.label.text = 'MEHL'; sugarRow.label.text = 'ZUCKER';"
+                     " element(f.right, 'NO SIZE', 0.42, 0.20, 0.10, 0.02).textSize = nil;"
+                     " local e = element(f.right, 'NO HEIGHT', 0.42, 0.50, 0.10, 0.02); e.absSize = {0.10}; e.textSize = nil")
+    texts = [line.split("'")[1] for line in logs(lua) if "text below heading" in line]
+    check(texts == ["MEHL", "ZUCKER", "NO SIZE", "NO HEIGHT"],
+          f"RECIPE-050 a text without a text size, and one without a height (0 high, at the heading's bottom): {texts}")
 
 
 @test

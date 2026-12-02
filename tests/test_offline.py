@@ -233,7 +233,7 @@ def no_capacity_or_storage_means_no_highlight():
     lua = new_game()
     lua.execute(INCOMING + "f = incomingFrame({[1] = 0, [2] = 0}); point.storage = storage({}, {});"
                 " reset(); InputAlert.drawIncoming(f, point, f.heading)")
-    check(lua.eval("highlights()") == 0, "INC-003 capacity 0 must not count as low")
+    check(lua.eval("highlights()") == 0, "INC-003 no capacity must not count as low")
     lua.execute("point.storage = nil; reset(); InputAlert.drawIncoming(f, point, f.heading)")
     check(lua.eval("highlights()") == 0, "INC-003 a production without storage must not fail")
 

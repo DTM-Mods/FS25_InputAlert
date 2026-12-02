@@ -260,3 +260,17 @@ def clipped_to_the_list():
     lua = new_game()
     incoming(lua, extra="local list = element(f.right, nil, 0.40, 0.705, 0.55, 0.10); flourIn.parent = list")
     check(same(rects(lua), expected(0.42, 0.70, 0.30, 0.02)), "INC-021 an element that doesn't clip doesn't cut")
+    lua = new_game()
+    # the text clips itself, 0.01 high: its own clipping doesn't cut the row's highlight
+    incoming(lua, extra="flourIn.label.clipping = true; flourIn.label.absSize[2] = 0.01")
+    check(same(rects(lua), expected(0.42, 0.70, 0.30, 0.02)), f"INC-021 the text's own clipping doesn't cut: {rects(lua)[:1]}")
+
+
+@test
+def cut_to_the_screen():
+    # no clipping element; exact binary numbers: rows 0.03125 high, reaching over the screen's top or bottom
+    for desc, y, want in (("top", 0.984375, (0.984375, 0.015625)), ("bottom", -0.015625, (0.0, 0.015625))):
+        lua = new_game()
+        incoming(lua, extra=f"flourIn.absPosition[2] = {y}; flourIn.absSize[2] = 0.03125; flourIn.label.absPosition[2] = {y}",
+                 call="InputAlert.drawIncoming(f, point, nil)")
+        check(same(rects(lua), expected(0.42, want[0], 0.30, want[1])), f"INC-021 cut at the screen's {desc}: {rects(lua)[:1]}")

@@ -30,8 +30,8 @@ heading are highlighted.
 - **INC-020** The highlight covers the text's row (its parent) when the row is more than 1.5 times as wide as the
   text and less than 6 text sizes high; otherwise it is a band 0.36 wide starting 2.5 text sizes (divided by the
   aspect ratio) left of the text, from 0.6 text sizes under the text to 0.6 text sizes over it.
-- **INC-021** The highlight is cut to the vertical clipping area of every clipping element above it; nothing is
-  drawn when nothing of it is left.
+- **INC-021** The highlight is cut to the screen (y from 0 to 1) and to the vertical clipping area of every clipping
+  element above the text (its parents, not the text itself); nothing is drawn when nothing of it is left.
 - **INC-022** It is a soft red fill (0.92, 0.35, 0.31, alpha 0.35) with an outline (0.94, 0.43, 0.39, alpha 0.80)
   0.0015 thick at the top and bottom and 0.0015 divided by the aspect ratio at the sides.
 - **INC-023** In the running game the highlight lies over the INCOMING MATERIALS row and its text stays readable.

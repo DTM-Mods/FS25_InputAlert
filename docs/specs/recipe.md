@@ -38,14 +38,13 @@ their text and position.
   that start at most 0.01 left of the heading are recipe rows; the heading itself, the INCOMING MATERIALS list above
   it and the PRODUCTS list to its left get no box.
 - **RECIPE-031** A row belongs to an input when its text, in upper case and without trailing spaces, ends with the
-  input's fill type title and what comes before the title has no letter A to Z other than the X of the amount
-  (`×` is no letter in the C locale): `10x FLOUR`,
-  `10 x Flour`, `10X flour`, `400× Flour`, `FLOUR` and `  10x Flour  ` match the input Flour; `RYE FLOUR`,
-  `MEHL` and `FLOUR 10x` don't.
+  input's fill type title and what comes before the title has no letter A to Z other than X (every X there is taken
+  for the amount's x; `×` is no letter in the C locale): `10x FLOUR`, `10 x Flour`, `10X flour`, `400× Flour`,
+  `FLOUR`, `  10x Flour  ` and `XX FLOUR` match the input Flour; `RYE FLOUR`, `MEHL` and `FLOUR 10x` don't.
 - **RECIPE-032** Each input gets one box, on its left-most row (an output of the same fill type further right gets
   none); of rows less than 0.001 apart, the first one found keeps the box.
 - **RECIPE-033** A row whose box would not fit entirely inside the vertical clipping area of every clipping element
-  above it (a scrolled list) gets no box.
+  above it (a scrolled list; its parents, not the text itself) and inside the screen (y from 0 to 1) gets no box.
 
 ## The box
 - **RECIPE-040** The box is 1.15 times the row's text size high and, on screen, as wide (height divided by
@@ -71,7 +70,8 @@ their text and position.
   `[InputAlert] no recipe rows found for '<name>'; status boxes not shown`, then
   `[InputAlert]   input title: '<TITLE>'` for each input, then
   `[InputAlert]   text below heading: '<text>' x=<x with 3 decimals> bytes=<its first 8 bytes>` (the bytes as decimal
-  numbers joined by commas) for the first 20 visible, non-empty texts, depth first, whose top is at most 0.001 above
-  the heading's bottom, wherever they are left or right (the x limit of RECIPE-030 doesn't apply here).
+  numbers joined by commas) for the first 20 visible, non-empty texts (with or without a text size; one without a
+  height counts as 0 high), depth first, whose top is at most 0.001 above the heading's bottom, wherever they are
+  left or right (the x limit of RECIPE-030 doesn't apply here).
 - **RECIPE-051** RECIPE-022 and RECIPE-050 share one flag: once either has logged, neither logs again until the menu
   is opened again (see PKG-010). Rows that are found but clipped (RECIPE-033) don't count as "no rows".

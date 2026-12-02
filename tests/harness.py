@@ -19,7 +19,7 @@ import sys
 
 # Lua's "%a" asks the C library which bytes are letters. Python on Windows switches to the user's code page
 # (cp1252: the first byte of "×" counts as a letter there); a C program, and Python on CI's Linux, use the C locale,
-# where only A to Z are letters. Pin it, so the tests see the same letters everywhere (RECIPE-031).
+# where only A to Z are letters. Pin it, so the tests see the same letters everywhere (the "400× Flour" recipe row).
 locale.setlocale(locale.LC_CTYPE, "C")
 
 try:
