@@ -9,7 +9,7 @@
         <en><![CDATA[See at a glance which inputs each production line needs.
 
 Open the Production Chains menu and pick a product. Every input in the recipe gets a status box:
-- Green tick: plenty in storage (10 or more production cycles).
+- Green check mark: plenty in storage (10 or more production cycles).
 - Yellow plus: okay, nothing to do yet (2 to 10 cycles).
 - Red X: low or empty (under 2 cycles). Deliver this.
 

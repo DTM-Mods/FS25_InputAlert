@@ -27,4 +27,4 @@
 
 ## 1.0.0.0 (2026-11-18)
 - First build. Production Chains menu: every recipe input gets a status box
-  (green tick = 10+ cycles in storage, yellow plus = 2-10, red X = under 2 / empty). Read only, no hotkeys.
+  (green check mark = 10+ cycles in storage, yellow plus = 2-10, red X = under 2 / empty). Read only, no hotkeys.

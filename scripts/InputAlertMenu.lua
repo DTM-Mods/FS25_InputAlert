@@ -1,7 +1,7 @@
 -- InputAlertMenu: draws a status box next to every input in the "RECIPE: ..." list of the Production Chains menu.
---   green tick  = plenty in storage (InputAlert.GOOD_CYCLES or more production cycles)
---   yellow plus = okay, no action needed yet
---   red X       = low or empty (under InputAlert.LOW_CYCLES cycles), deliver
+--   green check mark = plenty in storage (InputAlert.GOOD_CYCLES or more production cycles)
+--   yellow plus      = okay, no action needed yet
+--   red X            = low or empty (under InputAlert.LOW_CYCLES cycles), deliver
 -- Read only: it reads the production's own storage (synced to every client by the game) and changes nothing.
 -- The menu's Lua/XML is encrypted, so the recipe rows are found at runtime by their text, like ProductionBoostMenu.
 -- Author: PropaineX

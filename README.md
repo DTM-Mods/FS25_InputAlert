@@ -28,7 +28,7 @@ Everything shows in the game's own **Production Chains** menu:
 - **Incoming materials**: every material a switched-on product needs is highlighted in soft red when it is at
   **10% of its capacity or less**. Materials that only switched-off products use are left alone.
 - **Recipe status boxes**: pick a product and every input in its recipe gets a box to the left of its icon:
-  - green tick: plenty in storage (10 or more production cycles)
+  - green check mark: plenty in storage (10 or more production cycles)
   - yellow plus: okay, nothing to do yet (2 to 10 cycles)
   - red X: low or empty (under 2 cycles), deliver this
 
@@ -55,8 +55,9 @@ See [PATCH_NOTES.md](PATCH_NOTES.md) for what changed in each version.
   `InputAlert.LOW_PERCENT` (0.10).
 - Does not hook `ProductionPoint.load`.
 - Passes the GIANTS TestRunner 0.9.24.
-- Offline tests: `pip install lupa`, then `python tests/test_offline.py`. They rebuild the menu as the script expects it
-  and check which rows get a box or a highlight; every build runs them.
+- Offline tests: `pip install lupa`, then `python tests/run_all.py`. They rebuild the menu as the script expects it
+  and check which rows get a box or a highlight; every build runs them. Each check names the requirement in
+  [docs/specs](docs/specs/README.md) it checks.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/DTM-Mods/.github/main/assets/license.jpg" alt="License" width="100%">
