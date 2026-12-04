@@ -141,6 +141,15 @@ local function getWorstState(productionPoint, inputs)
     return worst
 end
 
+-- the production's name for the log, "(no name)" when it has none
+local function nameForLog(production)
+    local name = production.name
+    if type(name) ~= "string" or name == "" then
+        return "(no name)"
+    end
+    return name
+end
+
 -- the "RECIPE: <production name>" text element
 local function findRecipeHeading(frame, production)
     local name = production.name
@@ -270,18 +279,20 @@ function InputAlert.drawIncoming(frame, productionPoint, recipeHeading)
             x, y = element.absPosition[1] - 2.5 * T / g_screenAspectRatio, element.absPosition[2] - 0.6 * T
             w, h = 0.36, element.absSize[2] + 1.2 * T
         end
-        local _, cy1, _, cy2 = getClip(element)
+        -- cut to the screen and to every clipping element above, up and down and sideways
+        local cx1, cy1, cx2, cy2 = getClip(element)
+        local x1, x2 = math.max(x, cx1), math.min(x + w, cx2)
         local y1, y2 = math.max(y, cy1), math.min(y + h, cy2)
-        if y2 <= y1 then
+        if x2 <= x1 or y2 <= y1 then
             return
         end
         local edge = 0.0015
         local edgeX = edge / g_screenAspectRatio
-        rect(x, y1, w, y2 - y1, HIGHLIGHT_FILL)
-        rect(x, y1, w, edge, HIGHLIGHT_EDGE)
-        rect(x, y2 - edge, w, edge, HIGHLIGHT_EDGE)
-        rect(x, y1, edgeX, y2 - y1, HIGHLIGHT_EDGE)
-        rect(x + w - edgeX, y1, edgeX, y2 - y1, HIGHLIGHT_EDGE)
+        rect(x1, y1, x2 - x1, y2 - y1, HIGHLIGHT_FILL)
+        rect(x1, y1, x2 - x1, edge, HIGHLIGHT_EDGE)
+        rect(x1, y2 - edge, x2 - x1, edge, HIGHLIGHT_EDGE)
+        rect(x1, y1, edgeX, y2 - y1, HIGHLIGHT_EDGE)
+        rect(x2 - edgeX, y1, edgeX, y2 - y1, HIGHLIGHT_EDGE)
     end)
 end
 
@@ -316,7 +327,7 @@ function InputAlert.drawRecipe(frame)
     if heading == nil then
         if not InputAlert.loggedNoRows then
             InputAlert.loggedNoRows = true
-            InputAlert.log("could not find the recipe heading for '%s'; status boxes not shown", tostring(production.name))
+            InputAlert.log("could not find the recipe heading for '%s'; status boxes not shown", nameForLog(production))
         end
         return
     end
@@ -367,18 +378,18 @@ function InputAlert.drawRecipe(frame)
         local T = element.textSize
         local h = T * 1.15
         local w = h / g_screenAspectRatio
-        local centreY = element.absPosition[2] + element.absSize[2] / 2
+        local centerY = element.absPosition[2] + element.absSize[2] / 2
         local _, cy1, _, cy2 = getClip(element)
-        if centreY - h / 2 >= cy1 and centreY + h / 2 <= cy2 then
+        if centerY - h / 2 >= cy1 and centerY + h / 2 <= cy2 then
             local iconLeft = getIconLeft(element) or (element.absPosition[1] - 1.6 * T / g_screenAspectRatio)
             local x = iconLeft - w - 0.35 * T / g_screenAspectRatio
-            drawBox(x, centreY - h / 2, w, h, box.state)
+            drawBox(x, centerY - h / 2, w, h, box.state)
         end
     end
 
     if not found and not InputAlert.loggedNoRows then
         InputAlert.loggedNoRows = true
-        InputAlert.log("no recipe rows found for '%s'; status boxes not shown", tostring(production.name))
+        InputAlert.log("no recipe rows found for '%s'; status boxes not shown", nameForLog(production))
         -- what the rows actually say, to fix the matching
         for title in pairs(byTitle) do
             InputAlert.log("  input title: '%s'", title)

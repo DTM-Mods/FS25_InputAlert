@@ -34,6 +34,9 @@ heading are highlighted.
   aspect ratio) left of the text, from 0.6 text sizes under the text to 0.6 text sizes over it.
 - **INC-021** The highlight is cut to the screen (y from 0 to 1) and to the vertical clipping area of every clipping
   element above the text (its parents, not the text itself); nothing is drawn when nothing of it is left.
+- **INC-024** The highlight is also cut sideways: to the screen (x from 0 to 1) and to the horizontal clipping
+  area of the same clipping elements, so the band of INC-020 never reaches past a clipping list's left or right
+  edge; nothing is drawn when nothing of it is left. The outline follows the cut edges.
 - **INC-022** It is a soft red fill (0.92, 0.35, 0.31, alpha 0.35) with an outline (0.94, 0.43, 0.39, alpha 0.80)
   0.0015 thick at the top and bottom and 0.0015 divided by the aspect ratio at the sides.
 - **INC-023** In the running game the highlight lies over the INCOMING MATERIALS row and its text stays readable.

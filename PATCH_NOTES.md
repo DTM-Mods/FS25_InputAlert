@@ -1,5 +1,11 @@
 # Input Alert - patch notes
 
+## 1.1.3.2 (2026-12-04)
+- Fixed: the red highlight of a low material in INCOMING MATERIALS was only cut at the top and bottom of a scrolled
+  list. When the row's cell was too narrow and the highlight fell back to a band around the text, that band could
+  reach past the list's left or right edge, or off the screen. It is cut on all four sides now.
+- The log line "could not find the recipe heading" names a production without a name `(no name)` instead of `nil`.
+
 ## 1.1.3.1 (2026-12-04)
 - Fixed: a recipe row written with the multiplication sign (`400× Flour`) got no status box when the game ran with a
   Windows code page like cp1252: the mod asked the system which characters are letters, and there the first byte

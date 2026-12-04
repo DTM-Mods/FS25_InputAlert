@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="116">
     <author>PropaineX</author>
-    <version>1.1.3.1</version>
+    <version>1.1.3.2</version>
     <title>
         <en>Input Alert</en>
     </title>
@@ -21,9 +21,9 @@ Hotkeys: none (keyboard and controller). Multiplayer supported.
 
 Open source: https://github.com/DTM-Mods/FS25_InputAlert
 
-Changelog 1.1.3.1:
-- Fixed: recipe rows written with the multiplication sign (400× Flour) got no status box on some Windows language settings
-- Fixed: when two inputs have the same name, both are checked now (each of their rows shows the worse state)]]></en>
+Changelog 1.1.3.2:
+- Fixed: the red highlight in INCOMING MATERIALS could reach past the edge of the list or the screen
+- The log now says "(no name)" instead of "nil" for a production without a name]]></en>
         <de><![CDATA[Zeigt auf einen Blick, welche Rohstoffe jede Produktionslinie braucht.
 
 Öffne das Menü Produktionsketten und wähle ein Produkt. Jeder Rohstoff im Rezept bekommt ein Statusfeld:
@@ -39,9 +39,9 @@ Tastenbelegung: keine (Tastatur und Controller). Mehrspieler wird unterstützt.
 
 Quellcode: https://github.com/DTM-Mods/FS25_InputAlert
 
-Changelog 1.1.3.1:
-- Behoben: Rezeptzeilen mit dem Malzeichen (400× Mehl) bekamen bei manchen Windows-Spracheinstellungen kein Statusfeld
-- Behoben: Haben zwei Rohstoffe denselben Namen, werden jetzt beide geprüft (jede ihrer Zeilen zeigt den schlechteren Stand)]]></de>
+Changelog 1.1.3.2:
+- Behoben: Die rote Hervorhebung in EINGEHENDE MATERIALIEN konnte über den Rand der Liste oder des Bildschirms hinausragen
+- Das Log schreibt jetzt "(no name)" statt "nil" für eine Produktion ohne Namen]]></de>
     </description>
     <iconFilename>icon_InputAlert.dds</iconFilename>
     <multiplayer supported="true" />

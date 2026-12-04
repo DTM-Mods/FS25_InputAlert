@@ -172,12 +172,12 @@ def first_heading_depth_first_wins():
 
 @test
 def production_without_a_name_has_no_heading():
-    for name, shown in (("nil", "nil"), ("''", "")):
+    for name in ("nil", "''", "42"):
         lua = new_game()
         bread(lua, "{}", f"bread.name = {name}; f.heading.text = 'RECIPE: '")
         check(lua.eval("boxes()") == 0, f"RECIPE-021 a production named {name} has no heading, so no box")
-        check(logs(lua) == [f"[InputAlert] could not find the recipe heading for '{shown}'; status boxes not shown"],
-              f"RECIPE-021 RECIPE-022 the heading log names the production: {logs(lua)}")
+        check(logs(lua) == ["[InputAlert] could not find the recipe heading for '(no name)'; status boxes not shown"],
+              f"RECIPE-022 RECIPE-023 the heading log calls a production named {name} '(no name)': {logs(lua)}")
 
 
 @test

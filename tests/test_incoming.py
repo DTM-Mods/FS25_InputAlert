@@ -280,6 +280,30 @@ def clipped_to_the_list():
 
 
 @test
+def cut_sideways():
+    # the FLOUR row is 0.42..0.72 wide (x), 0.70..0.72 high; a clipping list 0.60..0.90 high cuts it only sideways
+    for desc, x, w, want in (("on the right", 0.40, 0.20, (0.42, 0.18)), ("on the left", 0.50, 0.45, (0.50, 0.22))):
+        lua = new_game()
+        incoming(lua, extra=f"local list = element(f.right, nil, {x}, 0.60, {w}, 0.30); list.clipping = true;"
+                            " flourIn.parent = list")
+        check(same(rects(lua), expected(want[0], 0.70, want[1], 0.02)),
+              f"INC-024 cut by the clipping list {desc}: {rects(lua)[:1]}, want x {want[0]} w {want[1]}")
+    lua = new_game()
+    incoming(lua, extra="local list = element(f.right, nil, 0.75, 0.60, 0.20, 0.30); list.clipping = true;"
+                        " flourIn.parent = list")
+    check(lua.eval("#rects") == 0, f"INC-024 a clipping list right of the row leaves nothing: {rects(lua)[:1]}")
+    # the band of INC-020 (row not wider than 1.5 texts) reaching past the screen's right and left edges
+    band = "flourIn.absSize[1] = 0.1; "
+    for desc, tx, extra in (("right", 0.80, ""), ("left", 0.01, "f.productsList = nil; ")):
+        lua = new_game()
+        incoming(lua, extra=band + extra + f"flourIn.label.absPosition[1] = {tx}")
+        x0 = tx - 2.5 * T / ASPECT
+        x1, x2 = max(x0, 0.0), min(x0 + 0.36, 1.0)
+        check(same(rects(lua), expected(x1, 0.70 - 0.6 * T, x2 - x1, 0.02 + 1.2 * T)),
+              f"INC-024 the band is cut at the screen's {desc} edge: {rects(lua)[:1]}, want x {x1} w {x2 - x1}")
+
+
+@test
 def cut_to_the_screen():
     # no clipping element; exact binary numbers: rows 0.03125 high, reaching over the screen's top or bottom
     for desc, y, want in (("top", 0.984375, (0.984375, 0.015625)), ("bottom", -0.015625, (0.0, 0.015625))):

@@ -32,6 +32,8 @@ their text and position.
 - **RECIPE-022** Without a heading no box is drawn and the log says
   `[InputAlert] could not find the recipe heading for '<name>'; status boxes not shown`, once until the menu is
   opened again (see RECIPE-051).
+- **RECIPE-023** A production without a name (none, an empty one or one that is not text) is named `(no name)`
+  in the log line of RECIPE-022 (`... heading for '(no name)'; ...`), never `nil` or an empty name.
 
 ## Recipe rows
 - **RECIPE-030** Only visible texts entirely under the heading (their top at most 0.001 above the heading's bottom)
