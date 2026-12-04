@@ -39,12 +39,18 @@ their text and position.
   it and the PRODUCTS list to its left get no box.
 - **RECIPE-031** A row belongs to an input when its text, in upper case and without trailing spaces, ends with the
   input's fill type title and what comes before the title has no letter A to Z other than X (every X there is taken
-  for the amount's x; `×` is no letter in the C locale): `10x FLOUR`, `10 x Flour`, `10X flour`, `400× Flour`,
-  `FLOUR`, `  10x Flour  ` and `XX FLOUR` match the input Flour; `RYE FLOUR`, `MEHL` and `FLOUR 10x` don't.
+  for the amount's x): `10x FLOUR`, `10 x Flour`, `10X flour`, `400× Flour`, `FLOUR`, `  10x Flour  ` and
+  `XX FLOUR` match the input Flour; `RYE FLOUR`, `MEHL` and `FLOUR 10x` don't. Only A to Z are letters here,
+  whatever the C library's locale says: under a code page like cp1252, where the first byte of `×` is a letter,
+  `400× Flour` still matches.
 - **RECIPE-032** Each input gets one box, on its left-most row (an output of the same fill type further right gets
   none); of rows less than 0.001 apart, the first one found keeps the box.
 - **RECIPE-033** A row whose box would not fit entirely inside the vertical clipping area of every clipping element
   above it (a scrolled list; its parents, not the text itself) and inside the screen (y from 0 to 1) gets no box.
+- **RECIPE-034** Inputs whose fill types share a title (two fill types both called Flour) are all checked: their
+  rows can't be told apart, so the title gets as many boxes as it has inputs, on its left-most row (RECIPE-032) and
+  the next rows found in the same column (less than 0.001 from it) on other lines, and every one of those boxes
+  shows the worst state of those inputs (low before okay before plenty): a low input is never shown as fine.
 
 ## The box
 - **RECIPE-040** The box is 1.15 times the row's text size high and, on screen, as wide (height divided by

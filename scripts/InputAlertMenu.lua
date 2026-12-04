@@ -100,32 +100,45 @@ function InputAlert.getInputState(productionPoint, input)
     return STATE_GOOD
 end
 
--- input fill type title (upper case) -> input
+-- input fill type title (upper case) -> the inputs with that title, in recipe order (two fill types can share a
+-- title; each of them is still checked)
 local function getInputsByTitle(production)
     local byTitle = {}
     for _, input in ipairs(production.inputs or {}) do
         local fillType = g_fillTypeManager:getFillTypeByIndex(input.type)
         if fillType ~= nil and type(fillType.title) == "string" and fillType.title ~= "" then
-            byTitle[string.upper(fillType.title)] = input
+            local title = string.upper(fillType.title)
+            byTitle[title] = byTitle[title] or {}
+            table.insert(byTitle[title], input)
         end
     end
     return byTitle
 end
 
--- text "400x Napa Cabbage" (or a separate "Napa Cabbage") -> matching input
+-- text "400x Napa Cabbage" (or a separate "Napa Cabbage") -> the inputs with the matching title
 -- the text ends with the input's title and what comes before it holds no letters other than the "x" of the amount
--- (the amount can be "400x", "400 x", "400×", or a separate text element)
+-- (the amount can be "400x", "400 x", "400×", or a separate text element). Letters are A to Z only: "%a" asks the
+-- C library's locale, and under a code page like cp1252 the first byte of "×" counts as a letter
 local function matchInput(text, byTitle)
     local upper = string.upper(text):gsub("%s+$", "")
-    for title, input in pairs(byTitle) do
+    for title, inputs in pairs(byTitle) do
         if #upper >= #title and upper:sub(-#title) == title then
             local prefix = upper:sub(1, #upper - #title):gsub("X", "")
-            if not prefix:find("%a") then
-                return input
+            if not prefix:find("[A-Z]") then
+                return inputs
             end
         end
     end
     return nil
+end
+
+-- the worst state of the inputs (low, then okay, then plenty)
+local function getWorstState(productionPoint, inputs)
+    local worst = STATE_GOOD
+    for _, input in ipairs(inputs) do
+        worst = math.max(worst, InputAlert.getInputState(productionPoint, input))
+    end
+    return worst
 end
 
 -- the "RECIPE: <production name>" text element
@@ -174,14 +187,17 @@ InputAlert.LOW_PERCENT = 0.10
 local HIGHLIGHT_FILL = {0.92, 0.35, 0.31, 0.35}
 local HIGHLIGHT_EDGE = {0.94, 0.43, 0.39, 0.80}
 
--- inputs of the switched-on products only (a material nothing active uses doesn't need a warning)
+-- inputs of the switched-on products only (a material nothing active uses doesn't need a warning):
+-- title (upper case) -> its fill types (two fill types can share a title)
 local function getInputMaterialsByTitle(productionPoint)
     local byTitle = {}
     for _, production in ipairs(productionPoint.activeProductions or {}) do
         for _, input in ipairs(production.inputs or {}) do
             local fillType = g_fillTypeManager:getFillTypeByIndex(input.type)
             if fillType ~= nil and type(fillType.title) == "string" and fillType.title ~= "" then
-                byTitle[string.upper(fillType.title)] = input.type
+                local title = string.upper(fillType.title)
+                byTitle[title] = byTitle[title] or {}
+                byTitle[title][input.type] = true
             end
         end
     end
@@ -221,8 +237,13 @@ function InputAlert.drawIncoming(frame, productionPoint, recipeHeading)
             and element.absPosition[1] < products.absPosition[1] + products.absSize[1] then
             return
         end
-        local fillTypeIndex = byTitle[(string.upper(text):gsub("^%s+", ""):gsub("%s+$", ""))]
-        if fillTypeIndex == nil or not isLow(productionPoint, fillTypeIndex) then
+        -- low when any fill type with that title is low
+        local fillTypes = byTitle[(string.upper(text):gsub("^%s+", ""):gsub("%s+$", ""))]
+        local low = false
+        for fillTypeIndex in pairs(fillTypes or {}) do
+            low = low or isLow(productionPoint, fillTypeIndex)
+        end
+        if not low then
             return
         end
         -- only storage rows: their cell also shows "<level> / <capacity>" (the PRODUCTS list has product names
@@ -302,25 +323,46 @@ function InputAlert.drawRecipe(frame)
     local headingBottom = heading.absPosition[2]
     local headingLeft = heading.absPosition[1] - 0.01
 
-    -- the left-most visible text per input (an output with the same fill type sits further right)
+    -- the left-most visible text per title (an output with the same fill type sits further right); inputs sharing a
+    -- title get as many rows of that column (within 0.001 of it, on other lines) as there are of them
     local rows = {}
     walk(frame, function(element)
         local text = element.text
         if type(text) == "string" and element.textSize ~= nil and element.absPosition ~= nil and element ~= heading
             and element.absPosition[2] + element.absSize[2] <= headingBottom + 0.001
             and element.absPosition[1] >= headingLeft and element:getIsVisible() then
-            local input = matchInput(text, byTitle)
-            if input ~= nil then
-                local row = rows[input]
-                if row == nil or element.absPosition[1] < row.absPosition[1] - 0.001 then
-                    rows[input] = element
+            local inputs = matchInput(text, byTitle)
+            if inputs ~= nil then
+                local list = rows[inputs]
+                if list == nil or element.absPosition[1] < list[1].absPosition[1] - 0.001 then
+                    rows[inputs] = {element}
+                elseif #list < #inputs and element.absPosition[1] <= list[1].absPosition[1] + 0.001 then
+                    local otherLine = true
+                    for _, other in ipairs(list) do
+                        if math.abs(other.absPosition[2] - element.absPosition[2]) <= 0.001 then
+                            otherLine = false
+                        end
+                    end
+                    if otherLine then
+                        table.insert(list, element)
+                    end
                 end
             end
         end
     end)
 
+    local boxes = {}
+    for inputs, list in pairs(rows) do
+        -- inputs sharing a title can't be told apart by their rows: each row shows the worst of them
+        local state = getWorstState(productionPoint, inputs)
+        for _, element in ipairs(list) do
+            table.insert(boxes, {element = element, state = state})
+        end
+    end
+
     local found = false
-    for input, element in pairs(rows) do
+    for _, box in ipairs(boxes) do
+        local element = box.element
         found = true
         local T = element.textSize
         local h = T * 1.15
@@ -330,7 +372,7 @@ function InputAlert.drawRecipe(frame)
         if centreY - h / 2 >= cy1 and centreY + h / 2 <= cy2 then
             local iconLeft = getIconLeft(element) or (element.absPosition[1] - 1.6 * T / g_screenAspectRatio)
             local x = iconLeft - w - 0.35 * T / g_screenAspectRatio
-            drawBox(x, centreY - h / 2, w, h, InputAlert.getInputState(productionPoint, input))
+            drawBox(x, centreY - h / 2, w, h, box.state)
         end
     end
 

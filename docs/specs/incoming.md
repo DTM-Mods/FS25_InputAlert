@@ -15,6 +15,8 @@ heading are highlighted.
   never low; no fill level counts as 0.
 - **INC-004** The production point is the one the menu reports with the selected product, otherwise the menu's
   `selectedProductionPoint`; without either nothing is highlighted. A product doesn't have to be selected.
+- **INC-005** When the materials of several fill types share a title, each of them is checked: a row with that title
+  counts as low when any of them is low.
 
 ## Which rows
 - **INC-010** A row is highlighted when one of its visible text elements (with a text size and a position), trimmed

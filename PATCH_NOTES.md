@@ -1,5 +1,13 @@
 # Input Alert - patch notes
 
+## 1.1.3.1 (2026-12-04)
+- Fixed: a recipe row written with the multiplication sign (`400× Flour`) got no status box when the game ran with a
+  Windows code page like cp1252: the mod asked the system which characters are letters, and there the first byte
+  of "×" is one. Only A to Z count as letters now.
+- Fixed: when two inputs of a recipe have fill types with the same name, only one of them was checked. Both are
+  checked now: each of their rows shows the worse of the two states, so a low input is never shown as fine. The
+  INCOMING MATERIALS highlight works the same way: the row is red when either of them is low.
+
 ## 1.1.3.0 (2026-11-18)
 - GIANTS TestRunner fixes: removed pcall around getSelectedProduction, changelog added to the modDesc
   description (en/de), duplicate German title removed. GitHub link added to the description.

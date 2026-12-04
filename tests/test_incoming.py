@@ -76,6 +76,19 @@ def every_switched_on_product_counts():
 
 
 @test
+def materials_sharing_a_title_are_all_checked():
+    # bread also needs fill type 8, titled Flour too: the FLOUR row is low when either flour is low
+    shared = ("FILL_TYPES[8] = {title = 'Flour'}; table.insert(bread.inputs, {type = 8, amount = 10});"
+              " point.storage = storage(LEVELS, {[1] = 1000, [2] = 1000, [8] = 1000})")
+    for levels, want, desc in (("{[1] = 50, [2] = 500, [8] = 900}", [0.70], "the first is low"),
+                               ("{[1] = 900, [2] = 500, [8] = 50}", [0.70], "the second is low"),
+                               ("{[1] = 900, [2] = 500, [8] = 900}", [], "neither is low")):
+        lua = new_game()
+        incoming(lua, levels, shared.replace("LEVELS", levels))
+        check(fills(lua) == want, f"INC-005 {desc}: highlighted {fills(lua)}, want {want}")
+
+
+@test
 def low_percent_is_read_at_every_draw():
     lua = new_game()
     incoming(lua, "{[1] = 200, [2] = 500}")

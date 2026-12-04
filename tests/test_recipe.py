@@ -237,6 +237,73 @@ def every_x_before_the_title_is_ignored():
         check(boxes_at(lua) == want, f"RECIPE-031 the row {text!r}: boxes at {boxes_at(lua)}, want {want}")
 
 
+# string.find as a C library with the cp1252 code page sees it: "%a" also takes the letters 192 to 255 (not 215, 247),
+# so the first byte of "×" (195 151 in UTF-8) is a letter there
+CP1252_FIND = r"""
+local realFind = string.find
+string.find = function(s, pattern, init, plain)
+    if not plain and type(pattern) == "string" and realFind(pattern, "%%a") then
+        s = s:gsub("[\192-\255]", function(c) local b = c:byte() if b ~= 215 and b ~= 247 then return "A" end end)
+    end
+    return realFind(s, pattern, init, plain)
+end
+"""
+
+
+@test
+def the_times_sign_is_no_letter_under_any_locale():
+    lua = new_game()
+    bread(lua, "{}", CP1252_FIND + "check1252 = string.find('400', '%a') == nil and string.find('400\\195\\151', '%a') ~= nil; flourRow.label.text = '400\\195\\151 Flour'")
+    check(lua.eval("check1252") is True, "the emulated cp1252 library takes the first byte of the times sign for a letter")
+    check(boxes_at(lua) == [0.43, 0.46], f"RECIPE-031 '400× Flour' matches under a cp1252 C library: boxes at {boxes_at(lua)}")
+    # the real thing where the machine has such a locale (Windows: cp1252)
+    import locale
+    for name in ("English_United States.1252", "en_US.ISO-8859-1", "en_US.iso88591", "de_DE.ISO-8859-1"):
+        try:
+            locale.setlocale(locale.LC_CTYPE, name)
+        except locale.Error:
+            continue
+        try:
+            lua = new_game()
+            bread(lua, "{}", "flourRow.label.text = '400\\195\\151 Flour'")
+            check(boxes_at(lua) == [0.43, 0.46], f"RECIPE-031 '400× Flour' matches under the locale {name}: boxes at {boxes_at(lua)}")
+        finally:
+            locale.setlocale(locale.LC_CTYPE, "C")
+        break
+
+
+# a second fill type titled Flour (8), needed by bread too, on its own recipe row under the others
+SHARED_FLOUR = ("FILL_TYPES[8] = {title = 'Flour'}; table.insert(bread.inputs, {type = 8, amount = 10});"
+                " row(f.right, '10x FLOUR', 0.42, 0.39)")
+
+
+@test
+def inputs_sharing_a_title_are_all_checked():
+    # flour 1 plenty, flour 8 low, sugar plenty: both flour rows show the worst (red)
+    lua = new_game()
+    bread(lua, "{[1] = 1000, [2] = 100, [8] = 0}", SHARED_FLOUR)
+    check(boxes_at(lua) == [0.40, 0.43, 0.46], f"RECIPE-034 one box per input of a shared title: boxes at {boxes_at(lua)}")
+    check(lua.eval("markIn(boxAt(0.46))") == "red" and lua.eval("markIn(boxAt(0.40))") == "red",
+          "RECIPE-034 each row of the shared title shows the worst state, low")
+    check(lua.eval("markIn(boxAt(0.43))") == "green", "RECIPE-034 the other input keeps its own state")
+    # the other way round: the first is low, the second plenty
+    lua = new_game()
+    bread(lua, "{[1] = 0, [2] = 100, [8] = 1000}", SHARED_FLOUR)
+    check(lua.eval("markIn(boxAt(0.46))") == "red" and lua.eval("markIn(boxAt(0.40))") == "red",
+          "RECIPE-034 a low first input is not hidden by a plenty second one")
+    # okay and plenty: okay on both
+    lua = new_game()
+    bread(lua, "{[1] = 1000, [2] = 100, [8] = 50}", SHARED_FLOUR)
+    check(lua.eval("markIn(boxAt(0.46))") == "yellow" and lua.eval("markIn(boxAt(0.40))") == "yellow",
+          "RECIPE-034 okay before plenty")
+    # a row further right (an output) and a second text on the same line get no extra box
+    lua = new_game()
+    bread(lua, "{[1] = 1000, [2] = 100, [8] = 1000}",
+          "FILL_TYPES[8] = {title = 'Flour'}; table.insert(bread.inputs, {type = 8, amount = 10});"
+          " row(f.right, '1x FLOUR', 0.60, 0.39); local r = row(f.right, '10x FLOUR', 0.42, 0.45); r.label.absPosition[1] = 0.4505")
+    check(boxes_at(lua) == [0.43, 0.46], f"RECIPE-034 only rows of the same column on other lines: boxes at {boxes_at(lua)}")
+
+
 @test
 def leftmost_row_keeps_the_box():
     lua = new_game()

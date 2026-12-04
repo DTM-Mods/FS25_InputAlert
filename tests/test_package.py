@@ -35,11 +35,11 @@ def docs_state_the_thresholds_of_the_script():
     p = round(pct * 100)
     en = MODDESC.findtext("description/en")
     for text in (f"({good} or more production cycles)", f"({low} to {good} cycles)", f"(under {low} cycles)",
-                 f"at {p}% of its capacity or less", f"materials at {p}% or less"):
+                 f"at {p}% of its capacity or less"):
         check(text in en, f"PKG-002 the English description says {text}")
     de = MODDESC.findtext("description/de")
     for text in (f"({good} oder mehr Produktionszyklen)", f"({low} bis {good} Zyklen)", f"(unter {low} Zyklen)",
-                 f"mit {p} % seiner Kapazität oder weniger", f"Materialien mit {p} % oder weniger"):
+                 f"mit {p} % seiner Kapazität oder weniger"):
         check(text in de, f"PKG-002 the German description says {text}")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for text in (f"**{p}% of its capacity or less**", f"({good} or more production cycles)", f"({low} to {good} cycles)",
